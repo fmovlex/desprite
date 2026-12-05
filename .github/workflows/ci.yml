@@ -46,4 +46,12 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" bin/* --generate-notes
+        run: |
+          set -eu
+          ver="${GITHUB_REF_NAME#v}"
+          awk -v ver="$ver" '/^## /{p=($2==ver); next} p' CHANGES.md > notes.md
+          if [ -s notes.md ]; then
+            gh release create "$GITHUB_REF_NAME" bin/* --title "$GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" bin/* --title "$GITHUB_REF_NAME" --generate-notes
+          fi
