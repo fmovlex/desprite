@@ -7,11 +7,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/chris-ramon/douceur/css"
-	"github.com/chris-ramon/douceur/parser"
+	"github.com/aymerick/douceur/css"
+	"github.com/aymerick/douceur/parser"
 	"github.com/disintegration/gift"
 	"github.com/kennygrant/sanitize"
-	"github.com/pkg/errors"
 )
 
 // ParseCSS parses a CSS string.
@@ -19,7 +18,7 @@ import (
 func ParseCSS(cssText string) (*css.Stylesheet, error) {
 	sheet, err := parser.Parse(cssText)
 	if err != nil {
-		return nil, errors.Wrap(err, "error parsing css")
+		return nil, fmt.Errorf("error parsing css: %w", err)
 	}
 	return sheet, nil
 }
@@ -96,13 +95,13 @@ func Write(img image.Image, name string, path string) error {
 	fullPath := filepath.Join(path, fname)
 	f, err := os.Create(fullPath)
 	if err != nil {
-		return errors.Wrap(err, "failed to create image file")
+		return fmt.Errorf("failed to create image file: %w", err)
 	}
 	defer f.Close()
 
 	err = png.Encode(f, img)
 	if err != nil {
-		return errors.Wrap(err, "failed to encode image")
+		return fmt.Errorf("failed to encode image: %w", err)
 	}
 
 	return nil

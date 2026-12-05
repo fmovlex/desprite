@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/chris-ramon/douceur/css"
+	"github.com/aymerick/douceur/css"
 )
 
 // Part is a named rectangle inside a sprite.
@@ -74,7 +74,7 @@ func Find(rule *css.Rule) (*Part, error) {
 	}
 
 	// sub images are named by their first selector
-	name := rule.Selectors[0].Value
+	name := rule.Selectors[0]
 
 	// create a sprite "part"
 	x, y, w, h := m["x"], m["y"], m["w"], m["h"]

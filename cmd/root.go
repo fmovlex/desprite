@@ -24,14 +24,12 @@ package cmd
 import (
 	"fmt"
 	"image"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"time"
 
 	"github.com/fmovlex/desprite/pkg"
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 )
 
 var output string
@@ -40,10 +38,6 @@ var ratio int
 var verbose bool
 
 func init() {
-	cobra.OnInitialize(func() {
-		viper.AutomaticEnv()
-	})
-
 	f := RootCmd.Flags()
 	f.StringVarP(&output, "output", "o", "split/", "output folder path")
 	f.BoolVarP(&named, "named", "n", false, "consider identifiers when filtering duplicates")
@@ -81,7 +75,7 @@ func run(spritePath string, cssPaths []string) {
 		fname := filepath.Base(cssPath)
 		logf("reading %v\n", fname)
 
-		cssb, err := ioutil.ReadFile(cssPath)
+		cssb, err := os.ReadFile(cssPath)
 		if err != nil {
 			fail("error reading css: %v", err)
 		}
@@ -115,7 +109,7 @@ func run(spritePath string, cssPaths []string) {
 	logf("writing to [%v]...\n", output)
 	err = os.MkdirAll(output, os.ModePerm)
 	if err != nil {
-		fail("failed to create out directory", err)
+		fail("failed to create out directory: %v", err)
 	}
 
 	resultCh := make(chan string)
@@ -151,17 +145,17 @@ func run(spritePath string, cssPaths []string) {
 
 	grp.Wait()
 
-	total := time.Now().Sub(start).Round(time.Millisecond)
+	total := time.Since(start).Round(time.Millisecond)
 	logf("done in %v", total)
 }
 
-func logf(format string, a ...interface{}) {
+func logf(format string, a ...any) {
 	if verbose {
 		fmt.Printf(format, a...)
 	}
 }
 
-func fail(format string, a ...interface{}) {
+func fail(format string, a ...any) {
 	fmt.Printf(format, a...)
 	os.Exit(1)
 }
